@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¡Feliz Cumpleaños! 🎉</title>
+<style>
+  :root{
+    --pink:#ff6fa5;
+    --purple:#8a5fff;
+    --blue:#5fb8ff;
+    --yellow:#ffd75f;
+    --teal:#3fe0c5;
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    height:100%;
+    font-family:'Trebuchet MS', 'Segoe UI', sans-serif;
+    overflow-x:hidden;
+  }
+
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,255,255,0.25), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(255,255,255,0.2), transparent 40%),
+      linear-gradient(135deg, var(--pink), var(--purple) 35%, var(--blue) 65%, var(--teal));
+    background-size: 200% 200%;
+    animation: bgMove 12s ease infinite;
+    position:relative;
+  }
+
+  @keyframes bgMove{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+  }
+
+  /* ---------- PANTALLAS ---------- */
+  .screen{
+    position:fixed;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:20px;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity 0.7s ease;
+    z-index:10;
+  }
+
+  .screen.active{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  /* ---------- LOADING ---------- */
+  .spinner{
+    width:60px;
+    height:60px;
+    border:6px solid rgba(255,255,255,0.35);
+    border-top-color:#fff;
+    border-radius:50%;
+    animation: spin 1s linear infinite;
+    margin-bottom:20px;
+  }
+
+  @keyframes spin{
+    to{ transform: rotate(360deg); }
+  }
+
+  .loading-text{
+    color:#fff;
+    font-size:1.4rem;
+    letter-spacing:2px;
+    text-shadow: 0 3px 8px rgba(0,0,0,0.25);
+  }
+
+  /* ---------- PANTALLA PASTEL ---------- */
+  #cake-screen{
+    cursor:pointer;
+  }
+
+  .cake-tap-area{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:30px;
+    border-radius:24px;
+    transition: transform 0.15s ease;
+  }
+
+  .cake-tap-area:active{
+    transform: scale(0.94);
+  }
+
+  .cake-wrap{
+    animation: bounce 1.8s ease-in-out infinite;
+  }
+
+  @keyframes bounce{
+    0%,100%{ transform: translateY(0); }
+    50%{ transform: translateY(-12px); }
+  }
+
+  .cake-wrap svg{
+    width:260px;
+    height:auto;
+    filter: drop-shadow(0 14px 18px rgba(0,0,0,0.3));
+  }
+
+  .press-text{
+    margin-top:18px;
+    color:#fff;
+    font-size:1.3rem;
+    font-weight:bold;
+    text-shadow: 0 3px 8px rgba(0,0,0,0.25);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse{
+    0%,100%{ transform: scale(1); opacity:1; }
+    50%{ transform: scale(1.08); opacity:0.7; }
+  }
+
+  .flame{
+    animation: flicker 0.6s ease-in-out infinite alternate;
+    transform-origin: bottom center;
+  }
+
+  @keyframes flicker{
+    0%{ transform: scaleY(1) rotate(-2deg); }
+    100%{ transform: scaleY(1.15) rotate(2deg); }
+  }
+
+  /* ---------- EFECTO POP AL HACER CLIC ---------- */
+  .pop-flash{
+    position:fixed;
+    top:50%;
+    left:50%;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 70%);
+    transform: translate(-50%,-50%);
+    pointer-events:none;
+    z-index:20;
+    animation: popFlash 0.6s ease-out forwards;
+  }
+
+  @keyframes popFlash{
+    0%{ width:10px; height:10px; opacity:1; }
+    100%{ width:600px; height:600px; opacity:0; }
+  }
+
+  .pop-particle{
+    position:fixed;
+    top:50%;
+    left:50%;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:21;
+    animation: popBurst 0.7s ease-out forwards;
+  }
+
+  @keyframes popBurst{
+    0%{ transform: translate(-50%,-50%) translate(0,0) scale(1); opacity:1; }
+    100%{ transform: translate(-50%,-50%) translate(var(--px), var(--py)) scale(0.3); opacity:0; }
+  }
+
+  /* ---------- PANTALLA PRINCIPAL ---------- */
+  #main-screen{
+    justify-content:flex-start;
+    padding-top:20px;
+    padding-bottom:60px;
+  }
+
+  h1{
+    color:#fff;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    margin: 20px 10px 0;
+    z-index:5;
+  }
+
+  .subtitle{
+    color:#fff;
+    opacity:0.9;
+    margin-top:0;
+    font-size:1.1rem;
+    z-index:5;
+  }
+
+  .scene{
+    position:relative;
+    width:min(700px, 92vw);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    margin-top:10px;
+    z-index:3;
+  }
+
+  /* ---------- CARTEL ---------- */
+  .sign{
+    position:relative;
+    background:#fffdf5;
+    border-radius:14px;
+    padding:34px 22px 22px;
+    width:min(340px, 60vw);
+    min-height:150px;
+    box-shadow: 0 12px 25px rgba(0,0,0,0.25);
+    border: 4px dashed #ffb703;
+    z-index:4;
+    margin-top:-70px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    animation: signWiggle 2s ease-in-out infinite;
+  }
+
+  .sign.open{
+    animation:none;
+    cursor:default;
+  }
+
+  @keyframes signWiggle{
+    0%,100%{ transform: rotate(0deg) scale(1); }
+    50%{ transform: rotate(-2deg) scale(1.03); }
+  }
+
+  /* ---------- CARTEL CERRADO ---------- */
+  .sign-closed{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+  }
+
+  .sign.open .sign-closed{
+    display:none;
+  }
+
+  .gift-icon{
+    font-size:2.4rem;
+    animation: giftBounce 1.4s ease-in-out infinite;
+  }
+
+  @keyframes giftBounce{
+    0%,100%{ transform: scale(1) rotate(0deg); }
+    50%{ transform: scale(1.1) rotate(-6deg); }
+  }
+
+  .closed-text{
+    font-family:'Comic Sans MS', 'Trebuchet MS', cursive, sans-serif;
+    color:#4a3b2a;
+    font-weight:bold;
+    font-size:1rem;
+    text-align:center;
+  }
+
+  /* ---------- CARTEL ABIERTO ---------- */
+  .sign-content{
+    display:none;
+    width:100%;
+  }
+
+  .sign.open .sign-content{
+    display:block;
+    animation: unfold 0.5s ease;
+  }
+
+  @keyframes unfold{
+    0%{ transform: rotateY(90deg); opacity:0; }
+    100%{ transform: rotateY(0deg); opacity:1; }
+  }
+
+  /* -------------------------------------------------------
+     ESCRIBE TU MENSAJE AQUÍ ABAJO, DENTRO DE LA ETIQUETA <p>
+     ------------------------------------------------------- */
+  .sign p{
+    margin:0;
+    width:100%;
+    font-family:'Comic Sans MS', 'Trebuchet MS', cursive, sans-serif;
+    font-size:1.05rem;
+    color:#4a3b2a;
+    text-align:center;
+    line-height:1.5;
+  }
+
+  /* ---------- PINGÜINO ---------- */
+  .penguin-wrap{
+    position:relative;
+    width:190px;
+    z-index:2;
+  }
+
+  .penguin-wrap svg{
+    width:100%;
+    height:auto;
+    filter: drop-shadow(0 10px 12px rgba(0,0,0,0.25));
+  }
+
+  #penguinHead{
+    animation: headNod 2.2s ease-in-out infinite;
+  }
+
+  @keyframes headNod{
+    0%,100%{ transform: translateY(0); }
+    50%{ transform: translateY(-8px); }
+  }
+
+  /* ---------- CONFETI ---------- */
+  .confetti{
+    position:fixed;
+    top:-20px;
+    width:10px;
+    height:16px;
+    opacity:0.9;
+    z-index:2;
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  @keyframes fall{
+    0%{ transform: translateY(-10vh) rotate(0deg); }
+    100%{ transform: translateY(110vh) rotate(360deg); }
+  }
+
+  /* ---------- GLOBOS ---------- */
+  .balloon{
+    position:fixed;
+    bottom:-120px;
+    width:46px;
+    height:58px;
+    border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    z-index:1;
+    animation-name: floatUp;
+    animation-timing-function: ease-in;
+    animation-iteration-count: infinite;
+    opacity:0.9;
+  }
+  .balloon:after{
+    content:"";
+    position:absolute;
+    bottom:-26px;
+    left:50%;
+    width:1px;
+    height:26px;
+    background: rgba(255,255,255,0.6);
+  }
+
+  @keyframes floatUp{
+    0%{ transform: translateY(0) translateX(0); }
+    50%{ transform: translateY(-60vh) translateX(20px); }
+    100%{ transform: translateY(-120vh) translateX(-20px); }
+  }
+
+  footer{
+    color:#fff;
+    opacity:0.85;
+    font-size:0.85rem;
+    margin-top:30px;
+    z-index:5;
+  }
+
+  @media (max-width: 640px){
+    .sign{
+      width:80vw;
+      margin-top:-50px;
+    }
+    .penguin-wrap{
+      width:150px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= PANTALLA 1: CARGANDO ================= -->
+  <div class="screen active" id="loading-screen">
+    <div class="spinner"></div>
+    <div class="loading-text">Cargando...</div>
+  </div>
+
+  <!-- ================= PANTALLA 2: PASTEL ================= -->
+  <div class="screen" id="cake-screen">
+    <div class="cake-tap-area">
+    <div class="cake-wrap">
+      <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+        <!-- plato -->
+        <ellipse cx="100" cy="195" rx="75" ry="10" fill="rgba(0,0,0,0.15)"/>
+
+        <!-- base del pastel (efecto iceberg/nieve) -->
+        <rect x="35" y="150" width="130" height="40" rx="10" fill="#00aaff"/>
+        <path d="M35 150 Q100 135 165 150 L165 160 Q100 148 35 160 Z" fill="#ffffff"/>
+
+        <!-- capa media -->
+        <rect x="48" y="112" width="104" height="42" rx="10" fill="#7b2ff7"/>
+        <path d="M48 112 Q100 98 152 112 L152 122 Q100 111 48 122 Z" fill="#ffffff"/>
+
+        <!-- huellas de pingüino decorando la base -->
+        <g fill="#ffffff" opacity="0.95">
+          <ellipse cx="65" cy="172" rx="4" ry="6"/>
+          <ellipse cx="58" cy="178" rx="2.2" ry="3"/>
+          <ellipse cx="72" cy="178" rx="2.2" ry="3"/>
+
+          <ellipse cx="135" cy="172" rx="4" ry="6"/>
+          <ellipse cx="128" cy="178" rx="2.2" ry="3"/>
+          <ellipse cx="142" cy="178" rx="2.2" ry="3"/>
+        </g>
+
+        <!-- capa superior nevada -->
+        <ellipse cx="100" cy="112" rx="58" ry="16" fill="#ffffff"/>
+
+        <!-- pingüino sentado encima del pastel -->
+        <g>
+          <ellipse cx="100" cy="103" rx="16" ry="19" fill="#1a1a2e"/>
+          <ellipse cx="100" cy="108" rx="10" ry="13" fill="#ffffff"/>
+          <circle cx="100" cy="82" r="12" fill="#1a1a2e"/>
+          <ellipse cx="100" cy="86" rx="7" ry="6" fill="#ffffff"/>
+          <circle cx="96" cy="80" r="1.8" fill="#111"/>
+          <circle cx="104" cy="80" r="1.8" fill="#111"/>
+          <path d="M96 87 Q100 92 104 87 Q100 90 96 87Z" fill="#ff9500"/>
+          <path d="M85 92 Q78 100 84 110 Q90 105 90 96 Z" fill="#1a1a2e"/>
+          <path d="M115 92 Q122 100 116 110 Q110 105 110 96 Z" fill="#1a1a2e"/>
+        </g>
+
+        <!-- velitas -->
+        <rect x="72" y="60" width="6" height="26" fill="#ffcc00"/>
+        <rect x="97" y="55" width="6" height="31" fill="#ff2d78"/>
+        <rect x="122" y="60" width="6" height="26" fill="#00e6c3"/>
+        <!-- llamas -->
+        <ellipse class="flame" cx="75" cy="55" rx="5" ry="9" fill="#ff9500"/>
+        <ellipse class="flame" cx="100" cy="50" rx="5" ry="9" fill="#ff9500"/>
+        <ellipse class="flame" cx="125" cy="55" rx="5" ry="9" fill="#ff9500"/>
+
+        <!-- copitos de nieve decorativos -->
+        <g fill="#ffffff" opacity="0.9">
+          <circle cx="30" cy="60" r="2.5"/>
+          <circle cx="45" cy="90" r="2"/>
+          <circle cx="170" cy="65" r="2.5"/>
+          <circle cx="160" cy="95" r="2"/>
+        </g>
+      </svg>
+    </div>
+    <div class="press-text">👉 Presiona aquí 👈</div>
+    </div>
+  </div>
+
+  <!-- ================= PANTALLA 3: PRINCIPAL ================= -->
+  <div class="screen" id="main-screen">
+    <h1>¡Feliz Cumpleaños! 🎂</h1>
+    <p class="subtitle">Un mensaje especial para ti hoy 🐧✨</p>
+
+    <div class="scene">
+      <div class="penguin-wrap" id="penguinWrap">
+        <svg viewBox="0 0 220 260" xmlns="http://www.w3.org/2000/svg">
+          <!-- sombra -->
+          <ellipse cx="110" cy="248" rx="55" ry="10" fill="rgba(0,0,0,0.15)"/>
+
+          <!-- pies -->
+          <path d="M75 225 Q60 240 40 235 Q55 220 75 210 Z" fill="#ffb703"/>
+          <path d="M145 225 Q160 240 180 235 Q165 220 145 210 Z" fill="#ffb703"/>
+
+          <!-- cuerpo -->
+          <ellipse cx="110" cy="150" rx="70" ry="85" fill="#2b2d42"/>
+          <!-- panza -->
+          <ellipse cx="110" cy="165" rx="46" ry="62" fill="#ffffff"/>
+
+          <!-- ala izquierda -->
+          <path d="M45 110 Q20 150 40 200 Q55 190 60 160 Z" fill="#2b2d42"/>
+
+          <!-- ala derecha doblada sosteniendo la velita -->
+          <path d="M175 120 Q195 140 180 165 Q165 158 158 140 Z" fill="#2b2d42"/>
+
+          <!-- velita sostenida por el ala derecha -->
+          <rect x="172" y="95" width="8" height="30" rx="2" fill="#ffd75f"/>
+          <rect x="172" y="95" width="8" height="8" fill="#ff6fa5"/>
+          <ellipse class="flame" cx="176" cy="88" rx="5" ry="9" fill="#ffb703"/>
+          <ellipse cx="176" cy="90" rx="2.5" ry="4" fill="#fff59d"/>
+
+          <!-- cabeza (grupo animado: sube y baja) -->
+          <g id="penguinHead">
+            <circle cx="110" cy="75" r="52" fill="#2b2d42"/>
+            <ellipse cx="110" cy="90" rx="32" ry="26" fill="#ffffff"/>
+
+            <!-- ojos -->
+            <circle cx="93" cy="72" r="7" fill="#fff"/>
+            <circle cx="127" cy="72" r="7" fill="#fff"/>
+            <circle cx="95" cy="73" r="3.5" fill="#111"/>
+            <circle cx="129" cy="73" r="3.5" fill="#111"/>
+
+            <!-- pico -->
+            <path d="M100 88 Q110 100 120 88 Q110 96 100 88Z" fill="#ffb703"/>
+            <path d="M100 88 Q110 80 120 88 Q110 84 100 88Z" fill="#fb8500"/>
+
+            <!-- mejillas -->
+            <circle cx="82" cy="88" r="6" fill="#ff9fbd" opacity="0.6"/>
+            <circle cx="138" cy="88" r="6" fill="#ff9fbd" opacity="0.6"/>
+
+            <!-- gorrito de fiesta -->
+            <polygon points="110,-5 90,35 130,35" fill="#ff6fa5"/>
+            <circle cx="110" cy="-5" r="6" fill="#ffd75f"/>
+            <circle cx="98" cy="15" r="3" fill="#ffd75f"/>
+            <circle cx="122" cy="15" r="3" fill="#ffd75f"/>
+            <circle cx="110" cy="26" r="3" fill="#ffd75f"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="sign" id="sign">
+        <div class="sign-closed">
+          <div class="gift-icon">🎁</div>
+          <div class="closed-text">Toca para abrir</div>
+        </div>
+        <div class="sign-content">
+          <!-- ============================================= -->
+          <!-- ESCRIBE TU MENSAJE AQUÍ DENTRO DEL <p> -->
+          <p>Escribe aquí tu mensaje ✨</p>
+          <!-- ============================================= -->
+        </div>
+      </div>
+    </div>
+
+    <footer>Hecho con cariño 💌</footer>
+  </div>
+
+  <script>
+    // ---------- Transición pantalla de carga -> pantalla de pastel ----------
+    const loadingScreen = document.getElementById('loading-screen');
+    const cakeScreen = document.getElementById('cake-screen');
+    const mainScreen = document.getElementById('main-screen');
+
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        loadingScreen.classList.remove('active');
+        cakeScreen.classList.add('active');
+      }, 2200);
+    });
+
+    // ---------- Efecto "pop" al hacer clic en el pastel ----------
+    function popEffect(x, y){
+      const flash = document.createElement('div');
+      flash.classList.add('pop-flash');
+      flash.style.top = y + 'px';
+      flash.style.left = x + 'px';
+      document.body.appendChild(flash);
+      flash.addEventListener('animationend', () => flash.remove());
+
+      const popColors = ['#ff6fa5','#8a5fff','#5fb8ff','#ffd75f','#3fe0c5','#ff9f1c'];
+      for(let i=0;i<18;i++){
+        const p = document.createElement('div');
+        p.classList.add('pop-particle');
+        p.style.top = y + 'px';
+        p.style.left = x + 'px';
+        p.style.background = popColors[Math.floor(Math.random()*popColors.length)];
+        const angle = Math.random()*Math.PI*2;
+        const dist = 80 + Math.random()*140;
+        p.style.setProperty('--px', Math.cos(angle)*dist + 'px');
+        p.style.setProperty('--py', Math.sin(angle)*dist + 'px');
+        document.body.appendChild(p);
+        p.addEventListener('animationend', () => p.remove());
+      }
+    }
+
+    // ---------- Transición pantalla de pastel -> pantalla principal ----------
+    cakeScreen.addEventListener('click', (e) => {
+      popEffect(e.clientX, e.clientY);
+      cakeScreen.classList.remove('active');
+      setTimeout(() => {
+        mainScreen.classList.add('active');
+        startExtras();
+      }, 150);
+    });
+
+    // ---------- Confeti y globos (solo se activan al llegar a la pantalla principal) ----------
+    const colors = ['#ff6fa5','#8a5fff','#5fb8ff','#ffd75f','#3fe0c5','#ff9f1c'];
+    const shapes = ['50%','2px'];
+    let extrasStarted = false;
+
+    function createConfetti(n){
+      for(let i=0;i<n;i++){
+        const c = document.createElement('div');
+        c.classList.add('confetti');
+        c.style.left = Math.random()*100 + 'vw';
+        c.style.background = colors[Math.floor(Math.random()*colors.length)];
+        c.style.borderRadius = shapes[Math.floor(Math.random()*shapes.length)];
+        const duration = 4 + Math.random()*4;
+        c.style.animationDuration = duration + 's';
+        c.style.animationDelay = (Math.random()*6) + 's';
+        c.style.width = (6 + Math.random()*6) + 'px';
+        c.style.height = (10 + Math.random()*10) + 'px';
+        document.body.appendChild(c);
+      }
+    }
+
+    function createBalloons(n){
+      for(let i=0;i<n;i++){
+        const b = document.createElement('div');
+        b.classList.add('balloon');
+        b.style.left = Math.random()*100 + 'vw';
+        b.style.background = colors[Math.floor(Math.random()*colors.length)];
+        const duration = 8 + Math.random()*6;
+        b.style.animationDuration = duration + 's';
+        b.style.animationDelay = (Math.random()*8) + 's';
+        document.body.appendChild(b);
+      }
+    }
+
+    function startExtras(){
+      if(extrasStarted) return;
+      extrasStarted = true;
+      createConfetti(45);
+      createBalloons(10);
+    }
+
+    // ---------- Abrir el cartel al hacer clic ----------
+    const sign = document.getElementById('sign');
+
+    sign.addEventListener('click', (e) => {
+      if(sign.classList.contains('open')) return;
+      sign.classList.add('open');
+      popEffect(e.clientX, e.clientY);
+    });
+  </script>
+
+</body>
+</html>
